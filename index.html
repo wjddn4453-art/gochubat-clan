@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101b1a">
-<title>요들랜드컵 · 팀 점수 계산기</title>
+<title>요들랜드 · 팀 점수 계산기</title>
 <!-- Embedded Noto Sans CJK KR subsets. License notice:
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: noto-cjk
@@ -362,18 +362,37 @@ progress{display:block;width:100%;height:6px;appearance:none;margin:12px 0 2px;b
 @media(max-width:770px){.layout{grid-template-columns:minmax(0,1fr)}.summary{position:static}.panel{padding:13px}.table-tools{align-items:stretch;flex-direction:column}.table-tools input{max-width:none}}
 @media(max-width:490px){.wrap{padding-inline:11px}.hero{margin-top:11px;padding:13px;min-height:94px}.roster-columns{display:none}.player-main{grid-template-columns:38px minmax(0,1fr) 46px;align-items:center}.player-label{grid-column:2}.player-score{grid-column:3;grid-row:1/3;font-size:16px}.lane{grid-row:1/3}.mods{grid-column:2/4;display:flex;gap:8px;align-items:center}.mods select{width:auto}.fields{grid-template-columns:minmax(0,1fr) 100px}.player-label input,.player-label select{font-size:16px}.mobile-label{display:block;color:var(--muted);font-size:10px;margin-bottom:2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--scene-opacity:.72}
+body{background:#0c1818;isolation:isolate;min-height:100vh}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none}
+body::before{z-index:-2;background:var(--hero) center 53%/cover no-repeat;opacity:var(--scene-opacity)}
+body::after{z-index:-1;background:linear-gradient(90deg,#0a151773,#10231c25 46%,#0916154d),linear-gradient(0deg,#08151585,transparent 65%)}
+.shell{background:#0d1919ec}.hero{min-height:99px;background:linear-gradient(90deg,#142321f2,#172922b0 70%,#35453664);border-color:#6f8e742b;backdrop-filter:blur(5px)}
+.panel{background:linear-gradient(140deg,#192c29fa,#11201ef8);border-color:#536e5c9c;box-shadow:0 12px 32px #020b0a70}
+.player,.player:nth-child(even){background:#12201e;border-color:#354c45}.score-well{background:linear-gradient(125deg,#3b3020,#242319)}
+.header-actions{display:flex;gap:8px;align-items:center}.cap-label{display:grid;gap:4px;color:var(--muted);font-size:12px}.cap-label strong{display:flex;align-items:center;min-height:36px;border:1px solid #526951;border-radius:8px;background:#142521;color:var(--gold);padding:8px 10px}
+#publicNotice:not([hidden]),#connectionNotice:not([hidden]){margin-top:8px;color:var(--gold);white-space:pre-line}
+dialog{width:min(760px,calc(100% - 26px));max-height:90vh;margin:auto;padding:20px;border:1px solid #657e6e;border-radius:14px;background:#172924;color:var(--text)}
+dialog::backdrop{background:#030908ba;backdrop-filter:blur(3px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:14px}
+.settings-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.settings-fields label,.login-fields label{display:grid;gap:4px;color:var(--muted);font-size:12px}.settings-fields .wide{grid-column:1/-1}
+.settings-fields textarea{min-height:60px;background:#0f1c19;border:1px solid var(--line);border-radius:8px;padding:8px}
+.setting-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.settings-score{margin-top:12px}.settings-score table input{width:100%;min-width:60px;font-size:12px}.settings-score th,.settings-score td{padding:5px}.settings-score summary{margin-bottom:8px}
+#loginPanel{max-width:390px}#loginPanel form{display:grid;gap:12px}#loginPanel .setting-actions{margin:0}
+@media(max-width:650px){.settings-fields{grid-template-columns:repeat(2,minmax(0,1fr))}body::before{background-position:61% center}}
 </style>
 </head>
 <body>
-<header class="shell"><div class="wrap bar"><div class="logo"><span class="mark" aria-hidden="true">🍄</span><span>요들랜드컵<small>리그 오브 레전드 대회</small></span></div><a class="nav-link" href="#scoreTable">점수표 보기 <span aria-hidden="true">↓</span></a></div></header>
+<header class="shell"><div class="wrap bar"><div class="logo"><span class="mark" aria-hidden="true">🍄</span><span>요들랜드</span></div><nav class="header-actions"><a class="nav-link" href="#scoreTable">점수표 보기 <span aria-hidden="true">↓</span></a><button id="adminTab" type="button" hidden>설정</button></nav></div></header>
 <main class="wrap">
-<section class="hero"><h1>대회 팀 점수 계산기</h1><p>5인 로스터 점수를 계산하고 신청 명단을 제출하세요.</p></section>
+<section class="hero"><h1 id="pageTitle">팀 점수 계산기</h1><p id="pageDescription">5인 로스터를 구성하고 신청 명단을 준비하세요.</p><p id="publicNotice" hidden></p><p id="connectionNotice" role="status" hidden></p></section>
 <div class="layout">
 <section class="panel" aria-labelledby="rosterHeading">
 <div class="panel-head"><div><h2 id="rosterHeading">팀 명단</h2><p class="muted">포지션별 1명 · FOW S14-2 이후 최고 레이팅 기준</p></div><button id="reset" type="button">초기화</button></div>
-<div class="fields"><label>팀 이름<input id="teamName" maxlength="28" placeholder="팀 이름 입력" autocomplete="off"></label><label>팀 제한 점수<input id="cap" type="number" min="0.1" max="999" step="0.1" inputmode="decimal"></label></div>
+<div class="fields"><label>팀 이름<input id="teamName" maxlength="28" placeholder="팀 이름 입력" autocomplete="off"></label><div class="cap-label">팀 제한 점수<strong id="capDisplay">150점</strong></div></div>
 <div class="roster-columns" aria-hidden="true"><span>포지션</span><span>선수 닉네임</span><span>최고 티어</span><span>점수 보정</span><span>점수</span></div><div id="players"></div>
-<p class="muted">대회 기준 150점 · 그마·챌 1300 LP 이상 통합 · 상향과 하향은 운영진 확인 대상만 적용</p>
+<p class="muted">그마·챌 1300 LP 이상 통합 · 상향과 하향은 운영진 확인 대상만 적용</p>
 </section>
 <aside class="panel summary" id="summary" aria-labelledby="summaryHeading">
 <h2 id="summaryHeading">팀 점수</h2>
@@ -384,34 +403,50 @@ progress{display:block;width:100%;height:6px;appearance:none;margin:12px 0 2px;b
 <div class="actions"><button class="primary" id="copy" type="button">신청 명단 복사</button><button id="save" type="button">결과 이미지 저장</button></div>
 <p class="notice" id="notice" role="status"></p>
 <textarea id="copyFallback" aria-label="신청 명단 텍스트" readonly hidden></textarea>
-<details class="rules"><summary>점수 및 보정 기준</summary><ul><li>FOW S14-2 이후 최고 기록과 대회에서 뛸 포지션으로 계산합니다. 최근 랭크를 쉬었어도 같은 기준입니다.</li><li>그마·챌 1300 LP 이상은 한 점수 구간으로 적용합니다.</li><li>운영진 확인 대상만 상향 +5점 또는 하향 −3점을 적용합니다.</li></ul></details>
+<details class="rules"><summary>점수 및 보정 기준</summary><ul><li>FOW S14-2 이후 최고 기록과 대회에서 뛸 포지션으로 계산합니다. 최근 랭크를 쉬었어도 같은 기준입니다.</li><li>그마·챌 1300 LP 이상은 한 점수 구간으로 적용합니다.</li><li>운영진 확인 대상만 지정된 상향 또는 하향 점수를 적용합니다.</li></ul></details>
 </aside>
 </div>
 <section class="panel table-panel" id="scoreTable"><h2>공식 점수표</h2><div class="table-tools"><div id="groups" class="tabs" role="group" aria-label="티어 그룹"></div><input id="search" aria-label="티어 검색" placeholder="티어 검색"></div><div class="table-scroll"><table><thead><tr><th scope="col">티어</th><th scope="col">탑</th><th scope="col">정글</th><th scope="col">미드</th><th scope="col">원딜</th><th scope="col">서폿</th></tr></thead><tbody id="scoreBody"></tbody></table></div></section>
 </main>
+<dialog id="loginPanel">
+  <div class="dialog-head"><h2>관리자 로그인</h2><button id="closeLogin" type="button">닫기</button></div>
+  <form id="loginForm" class="login-fields">
+    <label>관리자 비밀번호<input type="password" id="adminPassword" required autocomplete="current-password"></label>
+    <div class="setting-actions"><button class="primary" id="loginButton">로그인</button></div>
+    <p class="notice" id="loginNotice" role="status"></p>
+  </form>
+</dialog>
+<dialog id="settingsPanel">
+  <div class="dialog-head"><h2>대회 설정</h2><button id="closeSettings" type="button">닫기</button></div>
+  <form id="settingsForm">
+    <div class="settings-fields">
+      <label class="wide">화면 제목<input id="settingTitle" maxlength="54" required></label>
+      <label class="wide">제목 아래 한 줄<input id="settingDescription" maxlength="110"></label>
+      <label>팀 제한 점수<input id="settingCap" type="number" min="0.1" max="999" step="0.1" required></label>
+      <label>상향 보정<input id="settingUp" type="number" min="0" max="100" step="0.1" required></label>
+      <label>하향 보정<input id="settingDown" type="number" min="-100" max="0" step="0.1" required></label>
+      <label class="wide">배경 밝기<input id="settingBackground" type="range" min="0" max="100" step="1"></label>
+      <label class="wide">참가자 안내 문구<textarea id="settingNotice" maxlength="300"></textarea></label>
+    </div>
+    <details class="settings-score"><summary>티어별 포지션 점수 편집</summary><div class="table-scroll"><table><thead><tr><th scope="col">티어</th><th scope="col">탑</th><th scope="col">정글</th><th scope="col">미드</th><th scope="col">원딜</th><th scope="col">서폿</th></tr></thead><tbody id="settingsRows"></tbody></table></div></details>
+    <div class="setting-actions"><button id="logout" type="button">로그아웃</button><button class="primary" id="saveSettings">전체 참가자 화면에 저장</button></div>
+    <p class="notice" id="settingsNotice" role="status"></p>
+  </form>
+</dialog>
 <script>
-const rows=[
-["그마/챌 1300+",48.8,47.7,48.8,48.8,46.7],
-["그마/챌 1200~1299",48.2,47.1,48.2,48.2,46.0],["그마/챌 1100~1199",47.4,46.3,47.4,47.4,45.3],["그마/챌 1000~1099",46.7,45.6,46.7,46.7,44.5],["그마/챌 900~999",46.0,44.9,46.0,46.0,43.9],["그마/챌 800~899",45.3,44.2,45.3,45.3,43.1],["그마/챌 700~799",44.5,43.4,44.5,44.5,42.4],["그마/챌 600~699",43.9,42.8,43.9,43.9,41.7],["그마/챌 500~599",43.1,42.1,43.1,43.1,41.0],["그마/챌 400~499",42.5,41.4,42.5,42.5,40.3],["그마/챌 300~399",41.7,40.7,41.7,41.7,39.6],["그마/챌 200~299",41.0,39.9,41.0,41.0,38.8],["그마/챌 100~199",40.3,39.3,40.3,40.3,38.2],["그마/챌 0~99",39.6,38.5,39.6,39.6,37.5],
-["마스터 1000+",40.7,39.6,40.7,40.7,38.5],["마스터 900~999",40.1,39.1,40.1,40.1,38.0],["마스터 800~899",39.6,38.5,39.6,39.6,37.5],["마스터 700~799",39.1,38.0,39.1,39.1,36.9],["마스터 600~699",38.0,36.9,38.0,38.0,35.8],["마스터 500~599",36.9,35.8,36.9,36.9,34.8],["마스터 400~499",35.8,34.8,35.8,35.8,33.7],["마스터 300~399",35.1,34.0,35.1,35.1,33.0],["마스터 200~299",34.5,33.4,34.5,34.5,32.3],["마스터 100~199",33.8,32.7,33.8,33.8,31.7],["마스터 0~99",33.2,32.1,33.2,33.2,31.0],
-["다이아1",31.0,30.5,32.1,30.0,31.6],["다이아2",28.9,28.4,30.0,27.8,29.4],["다이아3",26.8,26.2,27.8,25.7,27.3],["다이아4",24.6,24.1,25.7,23.5,25.1],
-["에메랄드1",21.4,20.9,22.5,20.3,21.9],["에메랄드2",19.3,18.7,20.3,18.2,19.8],["에메랄드3",17.1,16.6,18.2,16.1,17.7],["에메랄드4",15.0,14.4,16.1,13.9,15.5],
-["플래티넘1",12.8,12.3,13.9,11.8,13.4],["플래티넘2",11.8,11.2,12.8,10.7,12.3],["플래티넘3",10.7,10.2,11.8,9.6,11.2],["플래티넘4",9.6,9.1,10.7,8.6,10.2],
-["골드1",8.6,8.0,9.6,7.5,9.1],["골드2",7.5,7.0,8.6,6.4,8.0],["골드3",6.4,5.9,7.5,5.4,7.0],["골드4",5.4,4.8,6.4,4.3,5.9],
-["실버1",4.3,4.0,4.8,3.7,4.6],["실버2",3.7,3.4,4.3,3.2,4.1],["실버3",3.2,2.9,3.7,2.7,3.5],["실버4",2.7,2.4,3.2,2.1,3.0],
-["브론즈1",2.1,1.9,2.7,1.7,2.4],["브론즈2",1.8,1.6,2.4,1.4,2.0],["브론즈3",1.5,1.3,2.0,1.2,1.7],["브론즈4",1.2,1.0,1.7,1.0,1.4]
-];
+const defaults = {"title":"팀 점수 계산기","description":"5인 로스터를 구성하고 신청 명단을 준비하세요.","cap":150,"up":5,"down":-3,"background":72,"notice":"","rows":[["그마/챌 1300+",48.8,47.7,48.8,48.8,46.7],["그마/챌 1200~1299",48.2,47.1,48.2,48.2,46.0],["그마/챌 1100~1199",47.4,46.3,47.4,47.4,45.3],["그마/챌 1000~1099",46.7,45.6,46.7,46.7,44.5],["그마/챌 900~999",46.0,44.9,46.0,46.0,43.9],["그마/챌 800~899",45.3,44.2,45.3,45.3,43.1],["그마/챌 700~799",44.5,43.4,44.5,44.5,42.4],["그마/챌 600~699",43.9,42.8,43.9,43.9,41.7],["그마/챌 500~599",43.1,42.1,43.1,43.1,41.0],["그마/챌 400~499",42.5,41.4,42.5,42.5,40.3],["그마/챌 300~399",41.7,40.7,41.7,41.7,39.6],["그마/챌 200~299",41.0,39.9,41.0,41.0,38.8],["그마/챌 100~199",40.3,39.3,40.3,40.3,38.2],["그마/챌 0~99",39.6,38.5,39.6,39.6,37.5],["마스터 1000+",40.7,39.6,40.7,40.7,38.5],["마스터 900~999",40.1,39.1,40.1,40.1,38.0],["마스터 800~899",39.6,38.5,39.6,39.6,37.5],["마스터 700~799",39.1,38.0,39.1,39.1,36.9],["마스터 600~699",38.0,36.9,38.0,38.0,35.8],["마스터 500~599",36.9,35.8,36.9,36.9,34.8],["마스터 400~499",35.8,34.8,35.8,35.8,33.7],["마스터 300~399",35.1,34.0,35.1,35.1,33.0],["마스터 200~299",34.5,33.4,34.5,34.5,32.3],["마스터 100~199",33.8,32.7,33.8,33.8,31.7],["마스터 0~99",33.2,32.1,33.2,33.2,31.0],["다이아1",31.0,30.5,32.1,30.0,31.6],["다이아2",28.9,28.4,30.0,27.8,29.4],["다이아3",26.8,26.2,27.8,25.7,27.3],["다이아4",24.6,24.1,25.7,23.5,25.1],["에메랄드1",21.4,20.9,22.5,20.3,21.9],["에메랄드2",19.3,18.7,20.3,18.2,19.8],["에메랄드3",17.1,16.6,18.2,16.1,17.7],["에메랄드4",15.0,14.4,16.1,13.9,15.5],["플래티넘1",12.8,12.3,13.9,11.8,13.4],["플래티넘2",11.8,11.2,12.8,10.7,12.3],["플래티넘3",10.7,10.2,11.8,9.6,11.2],["플래티넘4",9.6,9.1,10.7,8.6,10.2],["골드1",8.6,8.0,9.6,7.5,9.1],["골드2",7.5,7.0,8.6,6.4,8.0],["골드3",6.4,5.9,7.5,5.4,7.0],["골드4",5.4,4.8,6.4,4.3,5.9],["실버1",4.3,4.0,4.8,3.7,4.6],["실버2",3.7,3.4,4.3,3.2,4.1],["실버3",3.2,2.9,3.7,2.7,3.5],["실버4",2.7,2.4,3.2,2.1,3.0],["브론즈1",2.1,1.9,2.7,1.7,2.4],["브론즈2",1.8,1.6,2.4,1.4,2.0],["브론즈3",1.5,1.3,2.0,1.2,1.7],["브론즈4",1.2,1.0,1.7,1.0,1.4]]};
+let settings = defaults;
+let rows = settings.rows;
 const lanes = [["TOP","탑"],["JUG","정글"],["MID","미드"],["ADC","원딜"],["SUP","서폿"]];
 const $ = id => document.getElementById(id);
 const key = "yordleland-cup-draft-v1";
-const defaultCap = 150;
 const upperTier = "그마/챌 1300+";
 const fmt = n => (n / 10).toFixed(1);
 const asTenths = n => Math.round(Number(n) * 10);
-const data = new Map(rows.map(([tier,...scores]) => [tier,scores.map(asTenths)]));
+let data = new Map(rows.map(([tier,...scores]) => [tier,scores.map(asTenths)]));
 const tierGroup = tier => tier.match(/^[가-힣/]+/)[0];
 const groups = [...new Set(rows.map(([tier]) => tierGroup(tier)))];
-const capIsValid = value => Number.isFinite(Number(value)) && Number(value) >= 0.1 && Number(value) <= 999;
+let settingsAvailable = true;
 const playerViews = [];
 
 function getDraft() {
@@ -422,21 +457,21 @@ function getDraft() {
 function getResult() {
   const players = playerViews.map(({name,tier,adjust},index) => {
     const points = data.get(tier.value)?.[index] ?? null;
-    const bonus = Number(adjust.value) * 10;
+    const bonus = adjust.value === 'up' ? asTenths(settings.up) : adjust.value === 'down' ? asTenths(settings.down) : 0;
     return {
       lane:lanes[index][1], name:name.value.trim(), tier:tier.value,
-      adjust:Number(adjust.value),
+      adjust:adjust.value,
       points:points === null ? null : Math.max(0,points + bonus)
     };
   });
   const team = $("teamName").value.trim();
-  const cap = capIsValid($("cap").value) && $("cap").validity.valid ? asTenths($("cap").value) : null;
+  const cap = settingsAvailable ? asTenths(settings.cap) : null;
   const count = players.filter(p => p.name && p.tier).length;
   const total = players.reduce((sum,p) => sum + (p.points ?? 0),0);
   const duplicate = new Set(players.filter(p => p.name).map(p => p.name.toLowerCase().replace(/\s+/g,""))).size
     < players.filter(p => p.name).length;
   const remaining = cap === null ? null : cap - total;
-  let status = "제한 점수를 확인해 주세요.";
+  let status = "서버 설정을 확인할 수 없습니다.";
   if(cap !== null) {
     if(remaining < 0) status = `${fmt(-remaining)}점 초과`;
     else if(duplicate) status = "중복 닉네임을 확인해 주세요.";
@@ -467,7 +502,7 @@ function update() {
     playerViews[i].score.textContent = p.points === null ? "—" : fmt(p.points);
   });
   try {
-    localStorage.setItem(key,JSON.stringify({team:$("teamName").value,cap:$("cap").value,players}));
+    localStorage.setItem(key,JSON.stringify({team:$("teamName").value,players}));
   } catch {}
 }
 
@@ -483,7 +518,6 @@ function tierOptions(select) {
 
 const draft = getDraft();
 $("teamName").value = typeof draft.team === "string" ? draft.team : "";
-$("cap").value = capIsValid(draft.cap) ? draft.cap : defaultCap;
 lanes.forEach(([code,label],index) => {
   const el = document.createElement("article");
   el.className = "player";
@@ -493,7 +527,7 @@ lanes.forEach(([code,label],index) => {
       <label class="player-label"><span class="mobile-label">선수 닉네임</span><input aria-label="${label} 선수 닉네임" maxlength="42" placeholder="닉네임" autocomplete="off"></label>
       <label class="player-label"><span class="mobile-label">최고 티어</span><select aria-label="${label} 최고 티어"></select></label>
       <div class="mods">
-      <label><select aria-label="${label} 점수 보정"><option value="0">기본</option><option value="5">상향 +5</option><option value="-3">하향 −3</option></select></label>
+      <label><select aria-label="${label} 점수 보정"><option value="0">기본</option><option value="up">상향 +5</option><option value="down">하향 −3</option></select></label>
       </div>
       <output class="player-score" aria-label="${label} 점수">—</output>
     </div>`;
@@ -507,7 +541,7 @@ lanes.forEach(([code,label],index) => {
     const peak = typeof old.tier === "string" ? old.tier.match(/^그마\/챌 (\d+)/) : null;
     const savedTier = peak && Number(peak[1]) >= 1300 ? upperTier : old.tier;
     tier.value = data.has(savedTier) ? savedTier : "";
-    adjust.value = [0,5,-3].includes(old.adjust) ? String(old.adjust) : "0";
+    adjust.value = [5,"up"].includes(old.adjust) ? "up" : [-3,"down"].includes(old.adjust) ? "down" : "0";
   }
   playerViews.push({name,tier,adjust,score});
   $("players").append(el);
@@ -517,7 +551,6 @@ document.querySelector(".layout").addEventListener("input",update);
 $("reset").addEventListener("click",() => {
   if(!window.confirm("입력한 팀 명단과 제한 점수를 초기화할까요?")) return;
   $("teamName").value = "";
-  $("cap").value = defaultCap;
   playerViews.forEach(({name,tier,adjust}) => {
     name.value = "";
     tier.value = "";
@@ -528,7 +561,7 @@ $("reset").addEventListener("click",() => {
 });
 
 function adjustmentText(p) {
-  const tag = p.adjust === 5 ? "상향 +5" : p.adjust === -3 ? "하향 −3" : "";
+  const tag = p.adjust === "up" ? `상향 +${settings.up}` : p.adjust === "down" ? `하향 ${settings.down}` : "";
   return tag ? ` (${tag})` : "";
 }
 
@@ -536,7 +569,7 @@ $("copy").addEventListener("click",async () => {
   const r = getResult();
   if(!r.ready) return;
   const message = [
-    "🍄 요들랜드컵 팀 신청",
+    `🍄 요들랜드 · ${settings.title}`,
     `팀 이름  ${r.team}`,
     ...r.players.map(p => `${p.lane}  ${p.name} / ${p.tier}${adjustmentText(p)} / ${fmt(p.points)}점`),
     `팀 총점  ${fmt(r.total)} / ${fmt(r.cap)}점`
@@ -574,7 +607,7 @@ $("save").addEventListener("click",async () => {
   ctx.fillRect(0,0,1100,765);
   ctx.strokeStyle = "#668773";
   ctx.strokeRect(24,24,1052,717);
-  write("요들랜드컵 · 팀 신청 명단",57,79,24,"#a9e3cb",800);
+  write("요들랜드 · 팀 신청 명단",57,79,24,"#a9e3cb",800);
   write(r.team,56,142,48,"#f5f4e9",850,975);
   write(`팀 총점  ${fmt(r.total)} / ${fmt(r.cap)}점`,57,198,31,"#f4ca79",800);
   r.players.forEach((p,i) => {
@@ -597,7 +630,7 @@ $("save").addEventListener("click",async () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `요들랜드컵_${r.team.replace(/[^\p{L}\p{N} _-]/gu,"_")}_팀명단.png`;
+    link.download = `요들랜드_${r.team.replace(/[^\p{L}\p{N} _-]/gu,"_")}_팀명단.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url),3000);
   },"image/png");
@@ -624,8 +657,153 @@ function renderTable() {
     : '<tr><td colspan="6">일치하는 티어가 없습니다.</td></tr>';
 }
 $("search").addEventListener("input",renderTable);
-renderTable();
-update();
+let admin=false;
+const fields = {
+  title:$("settingTitle"), description:$("settingDescription"), cap:$("settingCap"),
+  up:$("settingUp"), down:$("settingDown"), background:$("settingBackground"), notice:$("settingNotice")
+};
+function configurePage(next) {
+  settings=next;
+  rows=next.rows;
+  data=new Map(rows.map(([tier,...values])=>[tier,values.map(asTenths)]));
+  $("pageTitle").textContent=next.title;
+  $("pageDescription").textContent=next.description;
+  $("pageDescription").hidden=!next.description;
+  $("publicNotice").textContent=next.notice;
+  $("publicNotice").hidden=!next.notice;
+  $("capDisplay").textContent=`${next.cap}점`;
+  document.title=`요들랜드 · ${next.title}`;
+  document.documentElement.style.setProperty("--scene-opacity",next.background/100);
+  for(const {adjust} of playerViews) {
+    adjust.options[1].textContent=`상향 +${next.up}`;
+    adjust.options[2].textContent=`하향 ${next.down}`;
+  }
+  renderTable();
+  update();
+}
+function setAdmin(value) {
+  admin=value;
+  $("adminTab").hidden=!admin;
+  if(!admin && $("settingsPanel").open) $("settingsPanel").close();
+}
+async function api(body) {
+  const response = await fetch("/api/settings",body ? {
+    method:"POST",headers:{"Content-Type":"application/json","X-Yordle-Settings":"1"},body:JSON.stringify(body)
+  } : {cache:"no-store"});
+  const result = await response.json();
+  if(!response.ok) {
+    if(response.status===401 && body?.action!=="login") setAdmin(false);
+    throw new Error(result.error || "서버 요청에 실패했습니다.");
+  }
+  return result;
+}
+function configureAdminDialog() {
+  for(const [name,field] of Object.entries(fields)) field.value=settings[name];
+  const tbody=$("settingsRows");
+  tbody.replaceChildren();
+  for(const [tier,...values] of rows) {
+    const row=document.createElement("tr");
+    const label=document.createElement("th");
+    label.scope="row";
+    label.textContent=tier;
+    row.append(label);
+    values.forEach((value,index) => {
+      const cell=document.createElement("td");
+      const field=document.createElement("input");
+      field.type="number"; field.min="0"; field.max="200"; field.step="0.1"; field.required=true;
+      field.value=value;
+      field.setAttribute("aria-label",`${tier} ${lanes[index][1]} 점수`);
+      cell.append(field); row.append(cell);
+    });
+    tbody.append(row);
+  }
+  $("settingsNotice").textContent="";
+}
+function openSettings() {
+  if(!admin || $("settingsPanel").open) return;
+  configureAdminDialog();
+  $("settingsPanel").showModal();
+}
+$("adminTab").onclick=openSettings;
+$("closeLogin").onclick=()=>$("loginPanel").close();
+$("closeSettings").onclick=()=>$("settingsPanel").close();
+
+$("loginForm").onsubmit=async event=>{
+  event.preventDefault();
+  $("loginButton").disabled=true;
+  $("loginNotice").textContent="";
+  try {
+    await api({action:"login",password:$("adminPassword").value});
+    $("adminPassword").value="";
+    const result=await api();
+    if(!result.admin) throw new Error("로그인 상태를 확인하지 못했습니다.");
+    setAdmin(true);
+    configurePage(result.settings);
+    $("loginPanel").close();
+    openSettings();
+  } catch(error) { $("loginNotice").textContent=error.message; }
+  finally { $("loginButton").disabled=false; }
+};
+$("settingsForm").onsubmit=async event=>{
+  event.preventDefault();
+  if(!admin) return;
+  const next={
+    title:fields.title.value.trim(),description:fields.description.value.trim(),
+    notice:fields.notice.value.trim(),cap:Number(fields.cap.value),up:Number(fields.up.value),
+    down:Number(fields.down.value),background:Number(fields.background.value),
+    rows:[...$("settingsRows").rows].map((row,index)=>[rows[index][0],...[...row.querySelectorAll("input")].map(field=>Number(field.value))])
+  };
+  $("saveSettings").disabled=true;
+  try {
+    const result=await api({action:"save",settings:next});
+    configurePage(result.settings);
+    $("settingsNotice").textContent="저장했습니다. 참가자가 페이지를 새로 열거나 새로고침하면 적용됩니다.";
+  } catch(error) {
+    $("settingsNotice").textContent=error.message;
+    if(!admin) {
+      $("loginNotice").textContent=error.message;
+      $("loginPanel").showModal();
+    }
+  } finally { $("saveSettings").disabled=false; }
+};
+$("logout").onclick=async ()=>{
+  try {
+    await api({action:"logout"});
+    setAdmin(false);
+    const locationWithoutAdmin=new URL(location.href);
+    locationWithoutAdmin.searchParams.delete("admin");
+    history.replaceState(null,"",locationWithoutAdmin);
+  } catch(error) { $("settingsNotice").textContent=error.message; }
+};
+async function start() {
+  if(location.protocol==="file:") {
+    configurePage(defaults);
+    return;
+  }
+  settingsAvailable=false;
+  configurePage(defaults);
+  const openAdmin = new URLSearchParams(location.search).get("admin")==="1";
+  try {
+    const result=await api();
+    settingsAvailable=true;
+    configurePage(result.settings);
+    setAdmin(result.admin);
+    if(openAdmin && admin) openSettings();
+    else if(openAdmin) {
+      $("loginPanel").showModal();
+      if(!result.configured) $("loginNotice").textContent="Vercel에 관리자와 저장소 환경변수를 설정해 주세요.";
+    }
+  } catch(error) {
+    $("connectionNotice").hidden=false;
+    $("connectionNotice").textContent="대회 설정을 확인할 수 없습니다. 잠시 뒤 새로고침해 주세요.";
+    if(openAdmin) {
+      $("loginPanel").showModal();
+      $("loginNotice").textContent=error.message;
+    }
+  }
+}
+start();
+
 </script>
 </body>
 </html>
