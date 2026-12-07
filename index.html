@@ -351,7 +351,7 @@ button,input,select,textarea{font:inherit;color:inherit}button,summary{cursor:po
 .fields{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;margin-bottom:13px}.fields label{display:grid;gap:4px;color:var(--muted);font-size:12px}.fields input,.player-label input,.player-label select{width:100%;font-size:13px}
 .player-main,.roster-columns{display:grid;grid-template-columns:61px minmax(105px,1fr) minmax(128px,1.08fr) minmax(105px,.73fr) 57px;gap:9px;align-items:center}.roster-columns{padding:0 11px 5px;color:var(--muted);font-size:11px}.roster-columns span:last-child{text-align:right}.player{padding:8px 10px;margin-bottom:6px;border:1px solid #2b3c46;border-radius:9px;background:#101923}.player:nth-child(even){background:#131e27}.player:focus-within{border-color:#688578}.mobile-label{display:none}
 .lane{padding-left:7px;border-left:2px solid var(--lane);font-weight:700;font-size:13px;line-height:1.3}.lane small{display:block;color:var(--lane);font-weight:400;font-size:9px;letter-spacing:.06em;margin-top:2px}.player:nth-child(1){--lane:#efaaa5}.player:nth-child(2){--lane:#94ddbd}.player:nth-child(3){--lane:#c4b8f0}.player:nth-child(4){--lane:#efc28b}.player:nth-child(5){--lane:#86c8eb}
-.mods{display:grid;grid-template-columns:1fr;gap:3px;font-size:10px}.mods select{font-size:11px;width:100%;min-height:25px;padding:2px 6px}.activity{display:flex;align-items:center;gap:5px;color:var(--muted);width:fit-content}.activity input{accent-color:#a8d9c3;min-height:0;margin:0}.player-score{color:var(--gold);text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.layout section>.muted{margin-top:9px}
+.mods{display:grid;grid-template-columns:1fr;gap:3px;font-size:10px}.mods select{font-size:11px;width:100%;min-height:25px;padding:2px 6px}.player-score{color:var(--gold);text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.layout section>.muted{margin-top:9px}
 .summary{position:sticky;top:12px}.score-well{border:1px solid #635836;background:linear-gradient(140deg,#372c19,#211e19 72%);border-radius:10px;margin:9px 0 10px;padding:10px 13px}.total{display:flex;align-items:baseline;justify-content:space-between;gap:5px;font-size:47px;line-height:1.04;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.067em;color:var(--gold)}.total small{font-size:13px;color:#dbd0b6;letter-spacing:0;white-space:nowrap;font-weight:400}
 progress{display:block;width:100%;height:6px;appearance:none;margin:12px 0 2px;border:0;border-radius:999px;overflow:hidden;background:#514630}progress::-webkit-progress-bar{background:#514630}progress::-webkit-progress-value{background:#ecc87b}progress::-moz-progress-bar{background:#ecc87b}.over progress::-webkit-progress-value{background:#f39b95}.over .total,.over .status{color:var(--danger)}
 .status{color:var(--mint);font-size:12px;min-height:20px;font-weight:700}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 12px}.stats div{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--inset);color:var(--muted);font-size:11px}.stats strong{display:block;color:var(--text);font-weight:700;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -373,7 +373,7 @@ progress{display:block;width:100%;height:6px;appearance:none;margin:12px 0 2px;b
 <div class="panel-head"><div><h2 id="rosterHeading">팀 명단</h2><p class="muted">포지션별 1명 · FOW S14-2 이후 최고 레이팅 기준</p></div><button id="reset" type="button">초기화</button></div>
 <div class="fields"><label>팀 이름<input id="teamName" maxlength="28" placeholder="팀 이름 입력" autocomplete="off"></label><label>팀 제한 점수<input id="cap" type="number" min="0.1" max="999" step="0.1" inputmode="decimal"></label></div>
 <div class="roster-columns" aria-hidden="true"><span>포지션</span><span>선수 닉네임</span><span>최고 티어</span><span>점수 보정</span><span>점수</span></div><div id="players"></div>
-<p class="muted">기본 150점과 보정은 기존 계산기 기준입니다. 대회 공지에 적힌 제한 점수로 계산해 주세요.</p>
+<p class="muted">대회 기준 150점 · 그마·챌 1300 LP 이상 통합 · 상향과 하향은 운영진 확인 대상만 적용</p>
 </section>
 <aside class="panel summary" id="summary" aria-labelledby="summaryHeading">
 <h2 id="summaryHeading">팀 점수</h2>
@@ -384,14 +384,15 @@ progress{display:block;width:100%;height:6px;appearance:none;margin:12px 0 2px;b
 <div class="actions"><button class="primary" id="copy" type="button">신청 명단 복사</button><button id="save" type="button">결과 이미지 저장</button></div>
 <p class="notice" id="notice" role="status"></p>
 <textarea id="copyFallback" aria-label="신청 명단 텍스트" readonly hidden></textarea>
-<details class="rules"><summary>점수 및 보정 기준</summary><ul><li>아래 점수표에서 티어와 출전 포지션에 해당하는 점수를 적용합니다.</li><li>서버 티어 상향 역할 +5점 또는 하향 역할 −3점</li><li>비활동 +3점은 현재 시즌 솔로·듀오 50판 미만이며 과거 고티어 기록 보유 시 적용하는 기존 기준입니다.</li><li>상향과 하향은 하나만 선택할 수 있습니다. 비활동은 중복 적용됩니다.</li></ul></details>
+<details class="rules"><summary>점수 및 보정 기준</summary><ul><li>FOW S14-2 이후 최고 기록과 대회에서 뛸 포지션으로 계산합니다. 최근 랭크를 쉬었어도 같은 기준입니다.</li><li>그마·챌 1300 LP 이상은 한 점수 구간으로 적용합니다.</li><li>운영진 확인 대상만 상향 +5점 또는 하향 −3점을 적용합니다.</li></ul></details>
 </aside>
 </div>
 <section class="panel table-panel" id="scoreTable"><h2>공식 점수표</h2><div class="table-tools"><div id="groups" class="tabs" role="group" aria-label="티어 그룹"></div><input id="search" aria-label="티어 검색" placeholder="티어 검색"></div><div class="table-scroll"><table><thead><tr><th scope="col">티어</th><th scope="col">탑</th><th scope="col">정글</th><th scope="col">미드</th><th scope="col">원딜</th><th scope="col">서폿</th></tr></thead><tbody id="scoreBody"></tbody></table></div></section>
 </main>
 <script>
 const rows=[
-["그마/챌 2000+",53.5,52.4,53.5,53.5,51.4],["그마/챌 1900~1999",53.1,52.0,53.1,53.1,50.9],["그마/챌 1800~1899",52.3,51.3,52.3,52.3,50.2],["그마/챌 1700~1799",51.7,50.6,51.7,51.7,49.5],["그마/챌 1600~1699",50.9,49.9,50.9,50.9,48.8],["그마/챌 1500~1599",50.2,49.1,50.2,50.2,48.0],["그마/챌 1400~1499",49.5,48.5,49.5,49.5,47.4],["그마/챌 1300~1399",48.8,47.7,48.8,48.8,46.7],["그마/챌 1200~1299",48.2,47.1,48.2,48.2,46.0],["그마/챌 1100~1199",47.4,46.3,47.4,47.4,45.3],["그마/챌 1000~1099",46.7,45.6,46.7,46.7,44.5],["그마/챌 900~999",46.0,44.9,46.0,46.0,43.9],["그마/챌 800~899",45.3,44.2,45.3,45.3,43.1],["그마/챌 700~799",44.5,43.4,44.5,44.5,42.4],["그마/챌 600~699",43.9,42.8,43.9,43.9,41.7],["그마/챌 500~599",43.1,42.1,43.1,43.1,41.0],["그마/챌 400~499",42.5,41.4,42.5,42.5,40.3],["그마/챌 300~399",41.7,40.7,41.7,41.7,39.6],["그마/챌 200~299",41.0,39.9,41.0,41.0,38.8],["그마/챌 100~199",40.3,39.3,40.3,40.3,38.2],["그마/챌 0~99",39.6,38.5,39.6,39.6,37.5],
+["그마/챌 1300+",48.8,47.7,48.8,48.8,46.7],
+["그마/챌 1200~1299",48.2,47.1,48.2,48.2,46.0],["그마/챌 1100~1199",47.4,46.3,47.4,47.4,45.3],["그마/챌 1000~1099",46.7,45.6,46.7,46.7,44.5],["그마/챌 900~999",46.0,44.9,46.0,46.0,43.9],["그마/챌 800~899",45.3,44.2,45.3,45.3,43.1],["그마/챌 700~799",44.5,43.4,44.5,44.5,42.4],["그마/챌 600~699",43.9,42.8,43.9,43.9,41.7],["그마/챌 500~599",43.1,42.1,43.1,43.1,41.0],["그마/챌 400~499",42.5,41.4,42.5,42.5,40.3],["그마/챌 300~399",41.7,40.7,41.7,41.7,39.6],["그마/챌 200~299",41.0,39.9,41.0,41.0,38.8],["그마/챌 100~199",40.3,39.3,40.3,40.3,38.2],["그마/챌 0~99",39.6,38.5,39.6,39.6,37.5],
 ["마스터 1000+",40.7,39.6,40.7,40.7,38.5],["마스터 900~999",40.1,39.1,40.1,40.1,38.0],["마스터 800~899",39.6,38.5,39.6,39.6,37.5],["마스터 700~799",39.1,38.0,39.1,39.1,36.9],["마스터 600~699",38.0,36.9,38.0,38.0,35.8],["마스터 500~599",36.9,35.8,36.9,36.9,34.8],["마스터 400~499",35.8,34.8,35.8,35.8,33.7],["마스터 300~399",35.1,34.0,35.1,35.1,33.0],["마스터 200~299",34.5,33.4,34.5,34.5,32.3],["마스터 100~199",33.8,32.7,33.8,33.8,31.7],["마스터 0~99",33.2,32.1,33.2,33.2,31.0],
 ["다이아1",31.0,30.5,32.1,30.0,31.6],["다이아2",28.9,28.4,30.0,27.8,29.4],["다이아3",26.8,26.2,27.8,25.7,27.3],["다이아4",24.6,24.1,25.7,23.5,25.1],
 ["에메랄드1",21.4,20.9,22.5,20.3,21.9],["에메랄드2",19.3,18.7,20.3,18.2,19.8],["에메랄드3",17.1,16.6,18.2,16.1,17.7],["에메랄드4",15.0,14.4,16.1,13.9,15.5],
@@ -404,6 +405,7 @@ const lanes = [["TOP","탑"],["JUG","정글"],["MID","미드"],["ADC","원딜"],
 const $ = id => document.getElementById(id);
 const key = "yordleland-cup-draft-v1";
 const defaultCap = 150;
+const upperTier = "그마/챌 1300+";
 const fmt = n => (n / 10).toFixed(1);
 const asTenths = n => Math.round(Number(n) * 10);
 const data = new Map(rows.map(([tier,...scores]) => [tier,scores.map(asTenths)]));
@@ -418,12 +420,12 @@ function getDraft() {
 }
 
 function getResult() {
-  const players = playerViews.map(({name,tier,adjust,inactive},index) => {
+  const players = playerViews.map(({name,tier,adjust},index) => {
     const points = data.get(tier.value)?.[index] ?? null;
-    const bonus = Number(adjust.value) * 10 + (inactive.checked ? 30 : 0);
+    const bonus = Number(adjust.value) * 10;
     return {
       lane:lanes[index][1], name:name.value.trim(), tier:tier.value,
-      adjust:Number(adjust.value), inactive:inactive.checked,
+      adjust:Number(adjust.value),
       points:points === null ? null : Math.max(0,points + bonus)
     };
   });
@@ -492,23 +494,22 @@ lanes.forEach(([code,label],index) => {
       <label class="player-label"><span class="mobile-label">최고 티어</span><select aria-label="${label} 최고 티어"></select></label>
       <div class="mods">
       <label><select aria-label="${label} 점수 보정"><option value="0">기본</option><option value="5">상향 +5</option><option value="-3">하향 −3</option></select></label>
-      <label class="activity"><input type="checkbox" aria-label="${label} 비활동 보정"><span>비활동 +3</span></label>
       </div>
       <output class="player-score" aria-label="${label} 점수">—</output>
     </div>`;
   const name = el.querySelector("input[type='text'], input:not([type])");
   const [tier,adjust] = el.querySelectorAll("select");
-  const inactive = el.querySelector("input[type=checkbox]");
   const score = el.querySelector("output");
   const old = draft.players?.[index];
   tierOptions(tier);
   if(old) {
     name.value = typeof old.name === "string" ? old.name : "";
-    tier.value = data.has(old.tier) ? old.tier : "";
+    const peak = typeof old.tier === "string" ? old.tier.match(/^그마\/챌 (\d+)/) : null;
+    const savedTier = peak && Number(peak[1]) >= 1300 ? upperTier : old.tier;
+    tier.value = data.has(savedTier) ? savedTier : "";
     adjust.value = [0,5,-3].includes(old.adjust) ? String(old.adjust) : "0";
-    inactive.checked = old.inactive === true;
   }
-  playerViews.push({name,tier,adjust,inactive,score});
+  playerViews.push({name,tier,adjust,score});
   $("players").append(el);
 });
 document.querySelector(".layout").addEventListener("input",update);
@@ -517,19 +518,18 @@ $("reset").addEventListener("click",() => {
   if(!window.confirm("입력한 팀 명단과 제한 점수를 초기화할까요?")) return;
   $("teamName").value = "";
   $("cap").value = defaultCap;
-  playerViews.forEach(({name,tier,adjust,inactive}) => {
+  playerViews.forEach(({name,tier,adjust}) => {
     name.value = "";
     tier.value = "";
     adjust.value = "0";
-    inactive.checked = false;
   });
   update();
   $("teamName").focus();
 });
 
 function adjustmentText(p) {
-  const tags = [p.adjust === 5 ? "상향 +5" : p.adjust === -3 ? "하향 −3" : "",p.inactive ? "비활동 +3" : ""].filter(Boolean);
-  return tags.length ? ` (${tags.join(", ")})` : "";
+  const tag = p.adjust === 5 ? "상향 +5" : p.adjust === -3 ? "하향 −3" : "";
+  return tag ? ` (${tag})` : "";
 }
 
 $("copy").addEventListener("click",async () => {
