@@ -46,7 +46,7 @@ async function handler(request) {
       return json({settings:defaults,admin:false,configured:false});
     try {
       const stored = await redis(['GET',prefix]);
-      const settings = stored ? validateSettings(JSON.parse(stored)) : defaults;
+      const settings = stored ? validateSettings(JSON.parse(stored),{allowLegacy:true}) : defaults;
       return json({settings,admin:authorized(request),configured:password().length>=20});
     } catch {
       return json({error:'저장된 대회 설정을 읽지 못했습니다.'},503);
