@@ -403,7 +403,10 @@ dialog::backdrop{background:#030908ba;backdrop-filter:blur(3px)}.dialog-head{dis
 <div class="actions"><button class="primary" id="copy" type="button">신청 명단 복사</button><button id="save" type="button">결과 이미지 저장</button></div>
 <p class="notice" id="notice" role="status"></p>
 <textarea id="copyFallback" aria-label="신청 명단 텍스트" readonly hidden></textarea>
-<details class="rules"><summary>점수 및 보정 기준</summary><ul><li>FOW S14-2 이후 최고 기록과 대회에서 뛸 포지션으로 계산합니다. 최근 랭크를 쉬었어도 같은 기준입니다.</li><li>그마·챌 1300 LP 이상은 한 점수 구간으로 적용합니다.</li><li>운영진 확인 대상만 지정된 상향 또는 하향 점수를 적용합니다.</li></ul></details>
+<details class="rules"><summary>점수 및 보정 기준</summary><ul><li>FOW S14-2 이후 최고 기록과 대회에서 뛸 포지션으로 계산합니다. 최근 랭크를 쉬었어도 같은 기준입니다.</li><li>그마·챌 1300 LP 이상은 한 점수 구간으로 적용합니다.</li><li id="upCriteria"></li><li id="downCriteria"></li>
+<li>차이는 기본 점수와 최근 내전에서의 해당 포지션 평가 구간 점수를 비교합니다.</li>
+<li>2단계는 최근 60일 내 해당 포지션 내전 5세트 이상을 검토하고 운영진 2인이 접수 전에 확인합니다. 근거가 부족하거나 판단이 갈리면 2단계를 보류합니다.</li>
+<li>운영진이 확정한 보정 하나만 적용합니다.</li></ul></details>
 </aside>
 </div>
 <section class="panel table-panel" id="scoreTable"><h2>공식 점수표</h2><div class="table-tools"><div id="groups" class="tabs" role="group" aria-label="티어 그룹"></div><input id="search" aria-label="티어 검색" placeholder="티어 검색"></div><div class="table-scroll"><table><thead><tr><th scope="col">티어</th><th scope="col">탑</th><th scope="col">정글</th><th scope="col">미드</th><th scope="col">원딜</th><th scope="col">서폿</th></tr></thead><tbody id="scoreBody"></tbody></table></div></section>
@@ -423,8 +426,10 @@ dialog::backdrop{background:#030908ba;backdrop-filter:blur(3px)}.dialog-head{dis
       <label class="wide">화면 제목<input id="settingTitle" maxlength="54" required></label>
       <label class="wide">제목 아래 한 줄<input id="settingDescription" maxlength="110"></label>
       <label>팀 제한 점수<input id="settingCap" type="number" min="0.1" max="999" step="0.1" required></label>
-      <label>상향 보정<input id="settingUp" type="number" min="0" max="100" step="0.1" required></label>
-      <label>하향 보정<input id="settingDown" type="number" min="-100" max="0" step="0.1" required></label>
+      <label>상향 1단계<input id="settingUp" type="number" min="0" max="100" step="0.1" required></label>
+      <label>하향 1단계<input id="settingDown" type="number" min="-100" max="0" step="0.1" required></label>
+      <label>상향 2단계<input id="settingUp2" type="number" min="0" max="100" step="0.1" required></label>
+      <label>하향 2단계<input id="settingDown2" type="number" min="-100" max="0" step="0.1" required></label>
       <label class="wide">배경 밝기<input id="settingBackground" type="range" min="0" max="100" step="1"></label>
       <label class="wide">참가자 안내 문구<textarea id="settingNotice" maxlength="300"></textarea></label>
     </div>
@@ -434,7 +439,7 @@ dialog::backdrop{background:#030908ba;backdrop-filter:blur(3px)}.dialog-head{dis
   </form>
 </dialog>
 <script>
-const defaults = {"title":"팀 점수 계산기","description":"5인 로스터를 구성하고 신청 명단을 준비하세요.","cap":150,"up":5,"down":-3,"background":72,"notice":"","rows":[["그마/챌 1300+",48.8,47.7,48.8,48.8,46.7],["그마/챌 1200~1299",48.2,47.1,48.2,48.2,46.0],["그마/챌 1100~1199",47.4,46.3,47.4,47.4,45.3],["그마/챌 1000~1099",46.7,45.6,46.7,46.7,44.5],["그마/챌 900~999",46.0,44.9,46.0,46.0,43.9],["그마/챌 800~899",45.3,44.2,45.3,45.3,43.1],["그마/챌 700~799",44.5,43.4,44.5,44.5,42.4],["그마/챌 600~699",43.9,42.8,43.9,43.9,41.7],["그마/챌 500~599",43.1,42.1,43.1,43.1,41.0],["그마/챌 400~499",42.5,41.4,42.5,42.5,40.3],["그마/챌 300~399",41.7,40.7,41.7,41.7,39.6],["그마/챌 200~299",41.0,39.9,41.0,41.0,38.8],["그마/챌 100~199",40.3,39.3,40.3,40.3,38.2],["그마/챌 0~99",39.6,38.5,39.6,39.6,37.5],["마스터 1000+",40.7,39.6,40.7,40.7,38.5],["마스터 900~999",40.1,39.1,40.1,40.1,38.0],["마스터 800~899",39.6,38.5,39.6,39.6,37.5],["마스터 700~799",39.1,38.0,39.1,39.1,36.9],["마스터 600~699",38.0,36.9,38.0,38.0,35.8],["마스터 500~599",36.9,35.8,36.9,36.9,34.8],["마스터 400~499",35.8,34.8,35.8,35.8,33.7],["마스터 300~399",35.1,34.0,35.1,35.1,33.0],["마스터 200~299",34.5,33.4,34.5,34.5,32.3],["마스터 100~199",33.8,32.7,33.8,33.8,31.7],["마스터 0~99",33.2,32.1,33.2,33.2,31.0],["다이아1",31.0,30.5,32.1,30.0,31.6],["다이아2",28.9,28.4,30.0,27.8,29.4],["다이아3",26.8,26.2,27.8,25.7,27.3],["다이아4",24.6,24.1,25.7,23.5,25.1],["에메랄드1",21.4,20.9,22.5,20.3,21.9],["에메랄드2",19.3,18.7,20.3,18.2,19.8],["에메랄드3",17.1,16.6,18.2,16.1,17.7],["에메랄드4",15.0,14.4,16.1,13.9,15.5],["플래티넘1",12.8,12.3,13.9,11.8,13.4],["플래티넘2",11.8,11.2,12.8,10.7,12.3],["플래티넘3",10.7,10.2,11.8,9.6,11.2],["플래티넘4",9.6,9.1,10.7,8.6,10.2],["골드1",8.6,8.0,9.6,7.5,9.1],["골드2",7.5,7.0,8.6,6.4,8.0],["골드3",6.4,5.9,7.5,5.4,7.0],["골드4",5.4,4.8,6.4,4.3,5.9],["실버1",4.3,4.0,4.8,3.7,4.6],["실버2",3.7,3.4,4.3,3.2,4.1],["실버3",3.2,2.9,3.7,2.7,3.5],["실버4",2.7,2.4,3.2,2.1,3.0],["브론즈1",2.1,1.9,2.7,1.7,2.4],["브론즈2",1.8,1.6,2.4,1.4,2.0],["브론즈3",1.5,1.3,2.0,1.2,1.7],["브론즈4",1.2,1.0,1.7,1.0,1.4]]};
+const defaults = {"title":"팀 점수 계산기","description":"5인 로스터를 구성하고 신청 명단을 준비하세요.","cap":150,"up":5,"up2":8,"down":-3,"down2":-5,"background":72,"notice":"","rows":[["그마/챌 1300+",48.8,47.7,48.8,48.8,46.7],["그마/챌 1200~1299",48.2,47.1,48.2,48.2,46.0],["그마/챌 1100~1199",47.4,46.3,47.4,47.4,45.3],["그마/챌 1000~1099",46.7,45.6,46.7,46.7,44.5],["그마/챌 900~999",46.0,44.9,46.0,46.0,43.9],["그마/챌 800~899",45.3,44.2,45.3,45.3,43.1],["그마/챌 700~799",44.5,43.4,44.5,44.5,42.4],["그마/챌 600~699",43.9,42.8,43.9,43.9,41.7],["그마/챌 500~599",43.1,42.1,43.1,43.1,41.0],["그마/챌 400~499",42.5,41.4,42.5,42.5,40.3],["그마/챌 300~399",41.7,40.7,41.7,41.7,39.6],["그마/챌 200~299",41.0,39.9,41.0,41.0,38.8],["그마/챌 100~199",40.3,39.3,40.3,40.3,38.2],["그마/챌 0~99",39.6,38.5,39.6,39.6,37.5],["마스터 1000+",40.7,39.6,40.7,40.7,38.5],["마스터 900~999",40.1,39.1,40.1,40.1,38.0],["마스터 800~899",39.6,38.5,39.6,39.6,37.5],["마스터 700~799",39.1,38.0,39.1,39.1,36.9],["마스터 600~699",38.0,36.9,38.0,38.0,35.8],["마스터 500~599",36.9,35.8,36.9,36.9,34.8],["마스터 400~499",35.8,34.8,35.8,35.8,33.7],["마스터 300~399",35.1,34.0,35.1,35.1,33.0],["마스터 200~299",34.5,33.4,34.5,34.5,32.3],["마스터 100~199",33.8,32.7,33.8,33.8,31.7],["마스터 0~99",33.2,32.1,33.2,33.2,31.0],["다이아1",31.0,30.5,32.1,30.0,31.6],["다이아2",28.9,28.4,30.0,27.8,29.4],["다이아3",26.8,26.2,27.8,25.7,27.3],["다이아4",24.6,24.1,25.7,23.5,25.1],["에메랄드1",21.4,20.9,22.5,20.3,21.9],["에메랄드2",19.3,18.7,20.3,18.2,19.8],["에메랄드3",17.1,16.6,18.2,16.1,17.7],["에메랄드4",15.0,14.4,16.1,13.9,15.5],["플래티넘1",12.8,12.3,13.9,11.8,13.4],["플래티넘2",11.8,11.2,12.8,10.7,12.3],["플래티넘3",10.7,10.2,11.8,9.6,11.2],["플래티넘4",9.6,9.1,10.7,8.6,10.2],["골드1",8.6,8.0,9.6,7.5,9.1],["골드2",7.5,7.0,8.6,6.4,8.0],["골드3",6.4,5.9,7.5,5.4,7.0],["골드4",5.4,4.8,6.4,4.3,5.9],["실버1",4.3,4.0,4.8,3.7,4.6],["실버2",3.7,3.4,4.3,3.2,4.1],["실버3",3.2,2.9,3.7,2.7,3.5],["실버4",2.7,2.4,3.2,2.1,3.0],["브론즈1",2.1,1.9,2.7,1.7,2.4],["브론즈2",1.8,1.6,2.4,1.4,2.0],["브론즈3",1.5,1.3,2.0,1.2,1.7],["브론즈4",1.2,1.0,1.7,1.0,1.4]]};
 let settings = defaults;
 let rows = settings.rows;
 const lanes = [["TOP","탑"],["JUG","정글"],["MID","미드"],["ADC","원딜"],["SUP","서폿"]];
@@ -443,6 +448,14 @@ const key = "yordleland-cup-draft-v1";
 const upperTier = "그마/챌 1300+";
 const fmt = n => (n / 10).toFixed(1);
 const asTenths = n => Math.round(Number(n) * 10);
+const correctionLabels = new Map([
+  ["up","상향 1단계"], ["up2","상향 2단계"], ["down","하향 1단계"], ["down2","하향 2단계"]
+]);
+function correctionText(key) {
+  if(!correctionLabels.has(key)) return "";
+  const points=settings[key];
+  return `${correctionLabels.get(key)} ${points>=0?"+":""}${points}`;
+}
 let data = new Map(rows.map(([tier,...scores]) => [tier,scores.map(asTenths)]));
 const tierGroup = tier => tier.match(/^[가-힣/]+/)[0];
 const groups = [...new Set(rows.map(([tier]) => tierGroup(tier)))];
@@ -457,7 +470,7 @@ function getDraft() {
 function getResult() {
   const players = playerViews.map(({name,tier,adjust},index) => {
     const points = data.get(tier.value)?.[index] ?? null;
-    const bonus = adjust.value === 'up' ? asTenths(settings.up) : adjust.value === 'down' ? asTenths(settings.down) : 0;
+    const bonus = correctionLabels.has(adjust.value) ? asTenths(settings[adjust.value]) : 0;
     return {
       lane:lanes[index][1], name:name.value.trim(), tier:tier.value,
       adjust:adjust.value,
@@ -527,7 +540,7 @@ lanes.forEach(([code,label],index) => {
       <label class="player-label"><span class="mobile-label">선수 닉네임</span><input aria-label="${label} 선수 닉네임" maxlength="42" placeholder="닉네임" autocomplete="off"></label>
       <label class="player-label"><span class="mobile-label">최고 티어</span><select aria-label="${label} 최고 티어"></select></label>
       <div class="mods">
-      <label><select aria-label="${label} 점수 보정"><option value="0">기본</option><option value="up">상향 +5</option><option value="down">하향 −3</option></select></label>
+      <label><select aria-label="${label} 점수 보정"><option value="0">기본</option><option value="up"></option><option value="up2"></option><option value="down"></option><option value="down2"></option></select></label>
       </div>
       <output class="player-score" aria-label="${label} 점수">—</output>
     </div>`;
@@ -541,7 +554,7 @@ lanes.forEach(([code,label],index) => {
     const peak = typeof old.tier === "string" ? old.tier.match(/^그마\/챌 (\d+)/) : null;
     const savedTier = peak && Number(peak[1]) >= 1300 ? upperTier : old.tier;
     tier.value = data.has(savedTier) ? savedTier : "";
-    adjust.value = [5,"up"].includes(old.adjust) ? "up" : [-3,"down"].includes(old.adjust) ? "down" : "0";
+    adjust.value = correctionLabels.has(old.adjust) ? old.adjust : old.adjust===5 ? "up" : old.adjust===-3 ? "down" : "0";
   }
   playerViews.push({name,tier,adjust,score});
   $("players").append(el);
@@ -561,7 +574,7 @@ $("reset").addEventListener("click",() => {
 });
 
 function adjustmentText(p) {
-  const tag = p.adjust === "up" ? `상향 +${settings.up}` : p.adjust === "down" ? `하향 ${settings.down}` : "";
+  const tag = correctionText(p.adjust);
   return tag ? ` (${tag})` : "";
 }
 
@@ -660,10 +673,10 @@ $("search").addEventListener("input",renderTable);
 let admin=false;
 const fields = {
   title:$("settingTitle"), description:$("settingDescription"), cap:$("settingCap"),
-  up:$("settingUp"), down:$("settingDown"), background:$("settingBackground"), notice:$("settingNotice")
+  up:$("settingUp"), up2:$("settingUp2"), down:$("settingDown"), down2:$("settingDown2"), background:$("settingBackground"), notice:$("settingNotice")
 };
 function configurePage(next) {
-  settings=next;
+  settings={...defaults,...next};
   rows=next.rows;
   data=new Map(rows.map(([tier,...values])=>[tier,values.map(asTenths)]));
   $("pageTitle").textContent=next.title;
@@ -675,9 +688,12 @@ function configurePage(next) {
   document.title=`요들랜드 · ${next.title}`;
   document.documentElement.style.setProperty("--scene-opacity",next.background/100);
   for(const {adjust} of playerViews) {
-    adjust.options[1].textContent=`상향 +${next.up}`;
-    adjust.options[2].textContent=`하향 ${next.down}`;
+    for(const option of adjust.options) {
+      if(correctionLabels.has(option.value)) option.textContent=correctionText(option.value);
+    }
   }
+  $("upCriteria").textContent=`상향 기준 · 기본보다 ${settings.up}점 이상 ${settings.up2}점 미만 높으면 1단계, ${settings.up2}점 이상 높으면 2단계.`;
+  $("downCriteria").textContent=`하향 기준 · 기본보다 ${-settings.down}점 이상 ${-settings.down2}점 미만 낮으면 1단계, ${-settings.down2}점 이상 낮으면 2단계.`;
   renderTable();
   update();
 }
@@ -750,7 +766,7 @@ $("settingsForm").onsubmit=async event=>{
   const next={
     title:fields.title.value.trim(),description:fields.description.value.trim(),
     notice:fields.notice.value.trim(),cap:Number(fields.cap.value),up:Number(fields.up.value),
-    down:Number(fields.down.value),background:Number(fields.background.value),
+    up2:Number(fields.up2.value),down:Number(fields.down.value),down2:Number(fields.down2.value),background:Number(fields.background.value),
     rows:[...$("settingsRows").rows].map((row,index)=>[rows[index][0],...[...row.querySelectorAll("input")].map(field=>Number(field.value))])
   };
   $("saveSettings").disabled=true;
